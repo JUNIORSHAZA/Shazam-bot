@@ -3,33 +3,33 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>JUNIOR SHAZAM MD - Admin</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JUNIOR SHAZAM MD Admin</title>
 <style>
 *{box-sizing:border-box}
-body{margin:0;background:#080d1b;color:#f8fafc;font-family:Arial,sans-serif}
-header{background:#111c32;padding:20px;text-align:center;border-bottom:1px solid #26344d}
-header h2{color:#22d3ee;margin:0}
-main{max-width:850px;margin:25px auto;padding:15px}
-.panel{background:#151f35;border:1px solid #293852;border-radius:15px;padding:20px;margin-bottom:18px}
-h3{margin-top:0;color:#22d3ee}
-input,button{width:100%;padding:14px;border-radius:9px;border:0;margin:7px 0;font-size:15px}
-input{background:#0b1426;color:white;border:1px solid #334155}
+body{margin:0;background:#080d1b;color:white;font-family:Arial,sans-serif}
+header{background:#151f35;padding:22px;text-align:center;border-bottom:1px solid #293852}
+h2{color:#22d3ee;margin:0}
+main{max-width:800px;margin:25px auto;padding:12px}
+.panel{background:#151f35;padding:20px;border:1px solid #293852;border-radius:15px;margin-bottom:16px}
+h3{color:#22d3ee;margin-top:0}
+input,button{width:100%;padding:14px;border:0;border-radius:9px;margin:7px 0;font-size:15px}
+input{background:#080d1b;color:white;border:1px solid #334155}
 button{background:#0891b2;color:white;font-weight:bold;cursor:pointer}
-button.secondary{background:#334155}
-button.danger{background:#b91c1c}
+.secondary{background:#334155}
+.danger{background:#b91c1c}
 .hidden{display:none!important}
-.status{padding:10px;background:#0b1426;border-radius:8px;margin:10px 0}
+.status{background:#080d1b;padding:12px;border-radius:8px;margin:10px 0}
 .green{color:#4ade80}
 .red{color:#f87171}
 .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.stat{background:#0b1426;padding:16px;border-radius:10px}
+.stat{background:#080d1b;padding:15px;border-radius:10px}
 .stat strong{display:block;font-size:25px;color:#22d3ee;margin-top:8px}
-#qrImage{width:100%;max-width:300px;background:white;padding:10px;border-radius:12px;display:block;margin:15px auto}
-#logs{background:#050a14;color:#a7f3d0;padding:12px;border-radius:8px;max-height:250px;overflow:auto;white-space:pre-wrap;font-size:12px}
-#pairCode{font-size:25px;text-align:center;color:#22d3ee;font-weight:bold;letter-spacing:4px}
+#qrImage{width:100%;max-width:290px;background:white;padding:10px;border-radius:10px;display:block;margin:15px auto}
+#pairCode{text-align:center;font-size:26px;letter-spacing:4px;color:#22d3ee;font-weight:bold}
+#logs{background:#080d1b;padding:12px;border-radius:8px;max-height:250px;overflow:auto;white-space:pre-wrap;font-size:12px;color:#a7f3d0}
 small{color:#94a3b8}
-@media(max-width:500px){main{padding:10px}.grid{grid-template-columns:1fr}}
+@media(max-width:480px){.grid{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -41,57 +41,60 @@ small{color:#94a3b8}
 <main>
 <section id="loginPanel" class="panel">
 <h3>Admin Login</h3>
-<p>Enter your administrator password.</p>
 <input id="password" type="password" placeholder="Admin password">
 <button onclick="login()">LOGIN</button>
 <p id="loginMessage"></p>
 </section>
 
 <div id="dashboard" class="hidden">
+
 <section class="panel">
-<h3>WhatsApp Connection</h3>
-<div class="status">Connection: <strong id="connection">Checking...</strong></div>
+<h3>Bot Status</h3>
+<div class="status">
+WhatsApp: <strong id="connection">Checking...</strong>
+</div>
 <div class="grid">
-<div class="stat">Messages handled<strong id="messages">0</strong></div>
-<div class="stat">Commands handled<strong id="commands">0</strong></div>
-<div class="stat">Server uptime<strong id="uptime">0s</strong></div>
-<div class="stat">Command prefix<strong id="prefix">..</strong></div>
+<div class="stat">Messages<strong id="messages">0</strong></div>
+<div class="stat">Commands<strong id="commands">0</strong></div>
+<div class="stat">Uptime<strong id="uptime">0s</strong></div>
+<div class="stat">Prefix<strong id="prefix">..</strong></div>
 </div>
 <button onclick="refreshAll()">REFRESH STATUS</button>
 </section>
 
 <section class="panel">
-<h3>QR Code Login</h3>
-<p>Open WhatsApp on your phone, then go to Linked Devices → Link a Device and scan this QR code.</p>
-<img id="qrImage" class="hidden" alt="WhatsApp QR code">
+<h3>WhatsApp QR Login</h3>
+<p>On WhatsApp, open Linked Devices and choose Link a Device. Then scan this QR.</p>
+<img id="qrImage" class="hidden" alt="WhatsApp QR">
 <p id="qrMessage">Waiting for QR code...</p>
-<button onclick="loadQR()">GENERATE / REFRESH QR</button>
+<button onclick="loadQR()">LOAD / REFRESH QR</button>
 </section>
 
 <section class="panel">
-<h3>Pairing Code Login</h3>
-<p>Enter your WhatsApp number with its country code, without the plus sign.</p>
-<input id="phoneNumber" type="tel" placeholder="Example: 256700000000">
+<h3>Phone Pairing Code</h3>
+<p>Enter your number with international country code, without the plus sign.</p>
+<input id="phoneNumber" type="tel" placeholder="256700000000">
 <button onclick="getPairingCode()">GET PAIRING CODE</button>
 <div id="pairCode"></div>
 <p id="pairMessage"></p>
 </section>
 
 <section class="panel">
-<h3>Live Bot Logs</h3>
-<pre id="logs">Loading logs...</pre>
+<h3>Bot Logs</h3>
+<pre id="logs">Loading...</pre>
 <button class="secondary" onclick="loadLogs()">REFRESH LOGS</button>
 </section>
 
 <section class="panel">
 <button class="danger" onclick="logout()">LOG OUT</button>
 </section>
+
 </div>
 </main>
 
 <script>
 let token = sessionStorage.getItem('junior_admin_token') || '';
-let pollTimer = null;
+let timer = null;
 
 async function api(url, options = {}) {
   const response = await fetch(url, {
@@ -107,24 +110,20 @@ async function api(url, options = {}) {
 
   if (response.status === 401) {
     logout(false);
-    throw new Error(data.error || 'Please log in again.');
+    throw new Error(data.error || 'Login expired.');
   }
 
-  if (!response.ok) throw new Error(data.error || 'Request failed.');
-  return data;
-}
+  if (!response.ok) {
+    throw new Error(data.error || 'Request failed.');
+  }
 
-function showDashboard() {
-  document.getElementById('loginPanel').classList.add('hidden');
-  document.getElementById('dashboard').classList.remove('hidden');
-  refreshAll();
-  clearInterval(pollTimer);
-  pollTimer = setInterval(refreshAll, 5000);
+  return data;
 }
 
 async function login() {
   const password = document.getElementById('password').value;
   const message = document.getElementById('loginMessage');
+
   message.textContent = 'Signing in...';
 
   try {
@@ -135,18 +134,30 @@ async function login() {
 
     token = data.token;
     sessionStorage.setItem('junior_admin_token', token);
+
     message.textContent = '';
     showDashboard();
+
   } catch (error) {
     message.textContent = error.message;
   }
 }
 
+function showDashboard() {
+  document.getElementById('loginPanel').classList.add('hidden');
+  document.getElementById('dashboard').classList.remove('hidden');
+
+  refreshAll();
+  clearInterval(timer);
+  timer = setInterval(refreshAll, 5000);
+}
+
 function logout(callServer = true) {
   const oldToken = token;
+
   token = '';
   sessionStorage.removeItem('junior_admin_token');
-  clearInterval(pollTimer);
+  clearInterval(timer);
 
   if (callServer && oldToken) {
     fetch('/api/logout', {
@@ -160,12 +171,11 @@ function logout(callServer = true) {
   document.getElementById('connection').textContent = 'Logged out';
 }
 
-function formatUptime(seconds) {
+function formatTime(seconds) {
   const d = Math.floor(seconds / 86400);
   const h = Math.floor(seconds % 86400 / 3600);
   const m = Math.floor(seconds % 3600 / 60);
-  const s = seconds % 60;
-  return d + 'd ' + h + 'h ' + m + 'm ' + s + 's';
+  return `${d}d ${h}h ${m}m`;
 }
 
 async function loadStatus() {
@@ -177,25 +187,26 @@ async function loadStatus() {
 
   document.getElementById('messages').textContent = data.messagesHandled;
   document.getElementById('commands').textContent = data.commandsHandled;
-  document.getElementById('uptime').textContent = formatUptime(data.uptimeSeconds);
+  document.getElementById('uptime').textContent = formatTime(data.uptimeSeconds);
   document.getElementById('prefix').textContent = data.prefix;
 
   if (data.connected) {
-    document.getElementById('qrMessage').textContent = 'WhatsApp is connected.';
     document.getElementById('qrImage').classList.add('hidden');
+    document.getElementById('qrMessage').textContent = 'WhatsApp connected.';
   }
 }
 
 async function loadQR() {
   const message = document.getElementById('qrMessage');
   const image = document.getElementById('qrImage');
-  message.textContent = 'Loading QR code...';
+
+  message.textContent = 'Loading QR...';
 
   try {
     const data = await api('/api/qr');
     image.src = data.dataUrl;
     image.classList.remove('hidden');
-    message.textContent = 'Scan this QR code using WhatsApp Linked Devices.';
+    message.textContent = 'Scan with WhatsApp Linked Devices.';
   } catch (error) {
     image.classList.add('hidden');
     message.textContent = error.message;
@@ -208,7 +219,7 @@ async function getPairingCode() {
   const message = document.getElementById('pairMessage');
 
   code.textContent = '';
-  message.textContent = 'Requesting pairing code...';
+  message.textContent = 'Requesting code...';
 
   try {
     const data = await api('/api/pairing-code', {
@@ -226,10 +237,12 @@ async function getPairingCode() {
 async function loadLogs() {
   try {
     const data = await api('/api/logs');
+
     document.getElementById('logs').textContent =
       (data.logs || []).map(log =>
-        '[' + (log.time || '') + '] ' + (log.message || '')
+        `[${log.time}] ${log.message}`
       ).join('\n') || 'No logs available.';
+
   } catch (error) {
     document.getElementById('logs').textContent = error.message;
   }
@@ -241,25 +254,30 @@ async function refreshAll() {
   } catch (error) {
     document.getElementById('connection').textContent = error.message;
   }
+
   await loadLogs();
 }
 
-async function checkLogin() {
+async function initialize() {
   try {
-    const config = await fetch('/api/login-status').then(r => r.json());
+    const response = await fetch('/api/login-status');
+    const config = await response.json();
+
     if (!config.configured) {
       document.getElementById('loginMessage').textContent =
-        'Admin password is missing. Set ADMIN_PASSWORD in Render.';
+        'ADMIN_PASSWORD is missing in Render environment.';
       return;
     }
+
     if (token) showDashboard();
+
   } catch {
     document.getElementById('loginMessage').textContent =
-      'Could not contact server.';
+      'Cannot connect to server.';
   }
 }
 
-checkLogin();
+initialize();
 </script>
 </body>
 </html>
