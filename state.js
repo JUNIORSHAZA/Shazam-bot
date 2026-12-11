@@ -23,5 +23,5 @@ export function addLog(message) {
     state.logs.length = 100;
   }
 
-  console.log(`[BOT] ${entry.message}`);
+  console.log(`[JUNIOR SHAZAM] ${entry.message}`);
 }
