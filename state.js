@@ -18,7 +18,10 @@ export function addLog(message) {
   };
 
   state.logs.unshift(entry);
-  state.logs = state.logs.slice(0, 100);
 
-  console.log(`[${entry.time}] ${entry.message}`);
+  if (state.logs.length > 100) {
+    state.logs.length = 100;
+  }
+
+  console.log(`[BOT] ${entry.message}`);
 }
