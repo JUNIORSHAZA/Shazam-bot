@@ -1,12 +1,14 @@
 
 import 'dotenv/config';
+
 import express from 'express';
 import crypto from 'node:crypto';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import QRCode from 'qrcode';
+
 import { state, addLog } from './state.js';
-import { startBot } from './bot.js';
+import { startBot, stopBot } from './bot.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const app = express();
@@ -17,17 +19,13 @@ const PREFIX = process.env.PREFIX || '..';
 
 const tokens = new Map();
 const TOKEN_LIFETIME = 12 * 60 * 60 * 1000;
+
 let lastPairingRequest = 0;
 
 app.disable('x-powered-by');
 app.use(express.json({ limit: '100kb' }));
 
 app.use(express.static(path.join(__dirname, 'public')));
-
-// Admin dashboard
-app.get('/admin', (_req, res) => {
-  res.sendFile(path.join(__dirname, 'public', 'admin.html'));
-});
 
 // Homepage
 app.get('/', (_req, res) => {
@@ -38,13 +36,13 @@ app.get('/', (_req, res) => {
       <meta name="viewport" content="width=device-width, initial-scale=1">
       <title>JUNIOR SHAZAM MD</title>
       <style>
-        body{background:#080d1b;color:white;font-family:Arial;
-        display:grid;place-items:center;min-height:90vh;margin:0}
-        .card{background:#151f35;padding:35px 22px;border-radius:18px;
+        body{margin:0;background:#080d1b;color:white;font-family:Arial;
+        display:grid;place-items:center;min-height:100vh}
+        .card{background:#151f35;padding:30px;border-radius:18px;
         text-align:center;width:85%;max-width:400px}
         h1{color:#22d3ee}
-        a{display:block;background:#0891b2;color:white;
-        padding:14px;margin:15px;border-radius:9px;text-decoration:none}
+        a{display:block;background:#0891b2;color:white;padding:14px;
+        margin:12px;border-radius:9px;text-decoration:none}
       </style>
     </head>
     <body>
@@ -58,6 +56,11 @@ app.get('/', (_req, res) => {
     </body>
     </html>
   `);
+});
+
+// Admin page
+app.get('/admin', (_req, res) => {
+  res.sendFile(path.join(__dirname, 'public', 'admin.html'));
 });
 
 // Health
@@ -84,23 +87,24 @@ app.post('/api/login', (req, res) => {
 
   const password = String(req.body?.password || '');
 
-  const submittedHash = crypto.createHash('sha256')
+  const submitted = crypto.createHash('sha256')
     .update(password).digest();
 
-  const correctHash = crypto.createHash('sha256')
+  const correct = crypto.createHash('sha256')
     .update(ADMIN_PASSWORD).digest();
 
-  if (!crypto.timingSafeEqual(submittedHash, correctHash)) {
+  if (!crypto.timingSafeEqual(submitted, correct)) {
     return res.status(401).json({ error: 'Incorrect password.' });
   }
 
   const token = crypto.randomBytes(32).toString('hex');
+
   tokens.set(token, Date.now() + TOKEN_LIFETIME);
 
   res.json({ success: true, token });
 });
 
-// Authentication
+// Admin authentication
 function requireAdmin(req, res, next) {
   const token = String(req.headers.authorization || '')
     .replace(/^Bearer\s+/i, '');
@@ -109,8 +113,9 @@ function requireAdmin(req, res, next) {
 
   if (!token || !expiry || expiry < Date.now()) {
     tokens.delete(token);
+
     return res.status(401).json({
-      error: 'Admin login required. Please log in again.'
+      error: 'Admin login required.'
     });
   }
 
@@ -124,19 +129,19 @@ app.get('/api/status', requireAdmin, (_req, res) => {
     connected: Boolean(state.connected),
     qrReady: Boolean(state.qr),
     uptimeSeconds: Math.floor(process.uptime()),
-    messagesHandled: state.messagesHandled || 0,
-    commandsHandled: state.commandCount || 0,
-    lastMessageAt: state.lastMessageAt || null,
+    messagesHandled: state.messagesHandled,
+    commandsHandled: state.commandCount,
+    lastMessageAt: state.lastMessageAt,
     prefix: PREFIX,
     channelUrl: process.env.CHANNEL_URL || ''
   });
 });
 
-// QR code
+// QR
 app.get('/api/qr', requireAdmin, async (_req, res) => {
   if (!state.qr) {
     return res.status(404).json({
-      error: 'No QR available. Check Render logs or reconnect the bot.'
+      error: 'QR not ready. Check Render logs.'
     });
   }
 
@@ -151,7 +156,9 @@ app.get('/api/qr', requireAdmin, async (_req, res) => {
       updatedAt: state.qrUpdatedAt
     });
   } catch {
-    res.status(500).json({ error: 'Could not generate QR.' });
+    res.status(500).json({
+      error: 'Could not generate QR code.'
+    });
   }
 });
 
@@ -162,7 +169,7 @@ app.post('/api/pairing-code', requireAdmin, async (req, res) => {
 
   if (phoneNumber.length < 8 || phoneNumber.length > 15) {
     return res.status(400).json({
-      error: 'Enter a valid international phone number with country code.'
+      error: 'Enter an international phone number with country code.'
     });
   }
 
@@ -172,7 +179,7 @@ app.post('/api/pairing-code', requireAdmin, async (req, res) => {
     });
   }
 
-  if (!state.sock || !state.sock.requestPairingCode) {
+  if (!state.sock || typeof state.sock.requestPairingCode !== 'function') {
     return res.status(503).json({
       error: 'WhatsApp socket is not ready. Check Render logs.'
     });
@@ -188,20 +195,23 @@ app.post('/api/pairing-code', requireAdmin, async (req, res) => {
 
   try {
     const code = await state.sock.requestPairingCode(phoneNumber);
-    addLog('WhatsApp pairing code generated.');
+
+    addLog('Pairing code generated.');
 
     res.json({ success: true, code });
+
   } catch (error) {
-    addLog(`Pairing request failed: ${error.message}`);
+    addLog(`Pairing error: ${error.message}`);
+
     res.status(500).json({
-      error: 'Could not generate pairing code. Check Render logs.'
+      error: 'Pairing code request failed. Check Render logs.'
     });
   }
 });
 
 // Logs
 app.get('/api/logs', requireAdmin, (_req, res) => {
-  res.json({ logs: state.logs || [] });
+  res.json({ logs: state.logs });
 });
 
 // Logout
@@ -210,23 +220,32 @@ app.post('/api/logout', requireAdmin, (req, res) => {
     .replace(/^Bearer\s+/i, '');
 
   tokens.delete(token);
+
   res.json({ success: true });
 });
 
-// Unknown API routes
+// Unknown API
 app.use('/api', (_req, res) => {
   res.status(404).json({ error: 'API endpoint not found.' });
 });
 
-// Start server
-app.listen(PORT, '0.0.0.0', () => {
-  addLog(`JUNIOR SHAZAM MD listening on port ${PORT}`);
+const server = app.listen(PORT, '0.0.0.0', () => {
+  addLog(`Server listening on port ${PORT}`);
 
   if (!ADMIN_PASSWORD) {
     addLog('WARNING: ADMIN_PASSWORD is missing.');
   }
 
   startBot().catch(error => {
-    addLog(`Bot startup failed: ${error?.stack || error}`);
+    addLog(`Bot startup error: ${error.message}`);
   });
 });
+
+function shutdown() {
+  addLog('Shutting down server...');
+  server.close();
+  stopBot().finally(() => process.exit(0));
+}
+
+process.once('SIGTERM', shutdown);
+process.once('SIGINT', shutdown);
