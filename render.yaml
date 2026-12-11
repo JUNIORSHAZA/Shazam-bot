@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: junior-shazam-md-bot
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: 20
+      - key: PREFIX
+        value: ..
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: OWNER_NUMBER
+        sync: false
+      - key: CHANNEL_URL
+        value: https://whatsapp.com/channel/0029Vb6NjOc90x2y5DIe780Y
+      - key: DOWNLOAD_HOSTS
+        sync: false
+      - key: AI_API_URL
+        sync: false
+      - key: AI_API_KEY
+        sync: false
+      - key: AI_MODEL
+        sync: false

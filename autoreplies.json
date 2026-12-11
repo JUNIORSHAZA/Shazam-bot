@@ -1,0 +1,8 @@
+{
+  "enabled": true,
+  "items": [
+    { "trigger": "hello", "reply": "Hello! Welcome to JUNIOR SHAZAM MD. Send ..menu to see commands." },
+    { "trigger": "good morning", "reply": "Good morning! Have a great day." },
+    { "trigger": "who are you", "reply": "I am JUNIOR SHAZAM MD, a WhatsApp assistant." }
+  ]
+}
