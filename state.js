@@ -1,3 +1,4 @@
+
 export const state = {
   sock: null,
   connected: false,
@@ -11,8 +12,13 @@ export const state = {
 };
 
 export function addLog(message) {
-  const entry = { time: new Date().toISOString(), message: String(message).slice(0, 300) };
+  const entry = {
+    time: new Date().toISOString(),
+    message: String(message).slice(0, 300)
+  };
+
   state.logs.unshift(entry);
   state.logs = state.logs.slice(0, 100);
+
   console.log(`[${entry.time}] ${entry.message}`);
 }
